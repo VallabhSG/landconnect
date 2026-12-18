@@ -45,7 +45,7 @@ export default function Calls() {
                 <Ionicons name={outgoing ? 'arrow-up' : 'arrow-down'} size={14} color={failed ? colors.danger : colors.accent}
                   style={{ transform: [{ rotate: '45deg' }] }} />
                 <Text style={s.sub}>
-                  {outgoing ? 'Outgoing' : 'Incoming'} {c.kind}{c.status === 'ended' ? duration(c) : ` · ${c.status}`} · {timeLabel(c.createdAt)}
+                  {outgoing ? 'Outgoing' : 'Incoming'} {c.kind}{c.status === 'ended' ? duration(c) : ` · ${c.status === 'rejected' ? 'declined' : c.status}`} · {timeLabel(c.createdAt)}
                 </Text>
               </View>
             </View>

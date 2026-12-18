@@ -35,6 +35,15 @@ npm run dev               # http://localhost:4000, check /health
 npm test                  # API + call-signalling test with an in-memory MongoDB
 ```
 
+**No cloud accounts?** Run both services on your machine instead:
+
+```sh
+brew install livekit                     # LiveKit server
+livekit-server --dev --bind 0.0.0.0 --node-ip <your-LAN-IP>
+# server/.env: LIVEKIT_URL=ws://<your-LAN-IP>:7880  LIVEKIT_API_KEY=devkey  LIVEKIT_API_SECRET=secret
+#              MONGODB_URI=mongodb://127.0.0.1:27017/landconnect (any local MongoDB)
+```
+
 ### 2. App
 
 The app uses native WebRTC modules, so it runs as a **development build**, not in Expo Go.
