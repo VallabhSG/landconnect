@@ -12,7 +12,8 @@ type Props = {
   style?: ViewStyle
 }
 
-// Leaflet + OpenStreetMap data (CARTO tiles) in a WebView: no API key, same on iOS and Android.
+// Leaflet + OpenStreetMap tiles in a WebView: no API key, same on iOS and Android. The baseUrl gives tile
+// requests a Referer, which OSM's tile policy asks for.
 export function MapView({ markers = [], center, zoom = 14, onPick, onMarkerPress, style }: Props) {
   const config = JSON.stringify({ markers, center, zoom, pick: !!onPick }).replace(/</g, '\\u003c') // safe inside <script>
   const html = useMemo(() => `<!doctype html><html><head>
@@ -24,8 +25,8 @@ export function MapView({ markers = [], center, zoom = 14, onPick, onMarkerPress
 const cfg = ${config};
 const send = m => window.ReactNativeWebView.postMessage(JSON.stringify(m));
 const map = L.map('map', { zoomControl: false, attributionControl: true });
-L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-  maxZoom: 19, attribution: '&copy; OpenStreetMap contributors &copy; CARTO'
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  maxZoom: 19, attribution: '&copy; OpenStreetMap contributors'
 }).addTo(map);
 const pins = cfg.markers.map(m => {
   const marker = L.marker([m.lat, m.lng]).addTo(map).on('click', () => send({ type: 'marker', id: m.id }));

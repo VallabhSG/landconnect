@@ -1,5 +1,6 @@
 import { ActivityIndicator, Text, View } from 'react-native'
 import { Stack } from 'expo-router'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { StatusBar } from 'expo-status-bar'
 import { registerGlobals } from '@livekit/react-native'
 import { SessionProvider, useSession } from '@/lib/session'
@@ -19,6 +20,7 @@ export default function RootLayout() {
 
 function Gate() {
   const { status, user, retry } = useSession()
+  const insets = useSafeAreaInsets()
 
   if (status !== 'ready') return (
     <View style={{ flex: 1, backgroundColor: colors.green, alignItems: 'center', justifyContent: 'center', gap: 16, padding: 32 }}>
@@ -35,18 +37,20 @@ function Gate() {
 
   return (
     <CallProvider>
-      <Stack screenOptions={{ headerStyle: { backgroundColor: colors.green }, headerTintColor: '#fff', headerTitleStyle: { fontWeight: '600' } }}>
+      {/* The app draws edge to edge, so keep screen content above the Android nav bar / iPhone home indicator.
+          The tab bar and the call screen handle that inset themselves. */}
+      <Stack screenOptions={{ headerStyle: { backgroundColor: colors.green }, headerTintColor: '#fff', headerTitleStyle: { fontWeight: '600' }, contentStyle: { paddingBottom: insets.bottom, backgroundColor: '#fff' } }}>
         <Stack.Protected guard={!user}>
           <Stack.Screen name="login" options={{ headerShown: false }} />
           <Stack.Screen name="register" options={{ title: 'Create account' }} />
         </Stack.Protected>
         <Stack.Protected guard={!!user}>
-          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          <Stack.Screen name="(tabs)" options={{ headerShown: false, contentStyle: {} }} />
           <Stack.Screen name="listing/[id]" options={{ title: '' }} />
           <Stack.Screen name="listing/edit" options={{ title: 'Listing' }} />
           <Stack.Screen name="chat/[id]" options={{ title: '' }} />
           <Stack.Screen name="room/new" options={{ title: 'New meeting room' }} />
-          <Stack.Screen name="call" options={{ headerShown: false, presentation: 'fullScreenModal', gestureEnabled: false }} />
+          <Stack.Screen name="call" options={{ headerShown: false, presentation: 'fullScreenModal', gestureEnabled: false, contentStyle: {} }} />
         </Stack.Protected>
       </Stack>
     </CallProvider>

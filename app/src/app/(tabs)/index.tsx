@@ -1,6 +1,6 @@
-import { useCallback, useLayoutEffect, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useState } from 'react'
 import { FlatList, Pressable, StyleSheet, TextInput, View } from 'react-native'
-import { router, useFocusEffect, useNavigation } from 'expo-router'
+import { router, useNavigation } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
 import { api, shortPrice, type Listing } from '@/lib/api'
 import { useSession } from '@/lib/session'
@@ -21,7 +21,9 @@ export default function Community() {
     try { setListings(await api(`/listings${query ? `?q=${encodeURIComponent(query)}` : ''}`)) } finally { setLoading(false) }
   }, [q])
 
-  useFocusEffect(useCallback(() => { load() }, []))
+  // Load on mount and on every return to this tab. Not useFocusEffect: it doesn't fire for the first tab
+  // when Stack.Protected swaps the login screen for the tabs.
+  useEffect(() => { load(); return navigation.addListener('focus', () => load()) }, [])
 
   useLayoutEffect(() => navigation.setOptions({
     headerRight: () => (
