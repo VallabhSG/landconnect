@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 import { Alert, BackHandler, Pressable, StyleSheet, Text, Vibration, View } from 'react-native'
 import { router } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
+import { useAudioPlayer } from 'expo-audio'
 import { useSession } from './session'
 import type { PublicUser } from './api'
 import { Avatar, colors } from '@/components/ui'
@@ -35,11 +36,16 @@ export function CallProvider({ children }: { children: ReactNode }) {
     }
   }, [socket])
 
+  // Ring + vibrate while the overlay is up. The ringtone follows the phone's silent switch, like a normal call app.
+  const ringtone = useAudioPlayer(require('../../assets/ringtone.wav'))
   useEffect(() => {
     if (!incoming) return
+    ringtone.loop = true
+    ringtone.seekTo(0)
+    ringtone.play()
     Vibration.vibrate([0, 800, 1200], true)
     const back = BackHandler.addEventListener('hardwareBackPress', () => true) // like a phone: answer or decline
-    return () => { Vibration.cancel(); back.remove() }
+    return () => { ringtone.pause(); Vibration.cancel(); back.remove() }
   }, [incoming])
 
   async function send(event: string, data: object) {
