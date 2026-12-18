@@ -36,13 +36,24 @@ export async function api<T = any>(path: string, { method, body }: { method?: st
   return data
 }
 
-export async function uploadImage(uri: string, type = 'image/jpeg') {
+// XHR, not fetch: Expo's fetch (the global fetch since SDK 52+) rejects React Native's { uri } FormData parts,
+// while React Native's XHR streams the file from its uri.
+export function uploadImage(uri: string, type = 'image/jpeg') {
   const form = new FormData()
   form.append('image', { uri, type, name: `photo.${type.split('/')[1] ?? 'jpg'}` } as any)
-  const res = await fetch(API_URL + '/images', { method: 'POST', headers: { Authorization: `Bearer ${token}` }, body: form })
-  const data = await res.json().catch(() => ({}))
-  if (!res.ok) throw new ApiError(data.error ?? 'Upload failed', res.status)
-  return data.id as string
+  return new Promise<string>((resolve, reject) => {
+    const xhr = new XMLHttpRequest()
+    xhr.open('POST', API_URL + '/images')
+    xhr.setRequestHeader('Authorization', `Bearer ${token}`)
+    xhr.onload = () => {
+      let data: any = {}
+      try { data = JSON.parse(xhr.responseText) } catch {}
+      if (xhr.status < 300) resolve(data.id)
+      else reject(new ApiError(data.error ?? 'Upload failed', xhr.status))
+    }
+    xhr.onerror = () => reject(new ApiError('Upload failed. Check your connection.', 0))
+    xhr.send(form)
+  })
 }
 
 export const imageUrl = (id: string) => `${API_URL}/images/${id}`

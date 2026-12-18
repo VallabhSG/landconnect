@@ -31,13 +31,18 @@ export default function EditListing() {
     })
   }, [id])
 
-  async function locateMe() {
-    const { granted } = await Location.requestForegroundPermissionsAsync()
-    if (!granted) return
-    const { coords } = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced })
-    const p = { lat: coords.latitude, lng: coords.longitude }
-    setMapCenter(p)
-    setPoint(p)
+  // Runs quietly when a new listing opens; only the button reports failures (location off, no fix).
+  async function locateMe(fromButton = false) {
+    try {
+      const { granted } = await Location.requestForegroundPermissionsAsync()
+      if (!granted) throw new Error('permission')
+      const { coords } = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced })
+      const p = { lat: coords.latitude, lng: coords.longitude }
+      setMapCenter(p)
+      setPoint(p)
+    } catch {
+      if (fromButton) Alert.alert('Location unavailable', 'Turn on location for LandConnect, or tap the map to place the pin.')
+    }
   }
 
   async function addPhotos() {
@@ -96,7 +101,7 @@ export default function EditListing() {
 
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
           <Text style={s.label}>Location {point ? '✓' : '(tap the map)'}</Text>
-          <Pressable onPress={locateMe} hitSlop={8}><Text style={s.link}>Use my location</Text></Pressable>
+          <Pressable onPress={() => locateMe(true)} hitSlop={8}><Text style={s.link}>Use my location</Text></Pressable>
         </View>
         <MapView style={s.map} center={mapCenter} onPick={setPoint} />
 
