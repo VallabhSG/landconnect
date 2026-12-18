@@ -1,0 +1,61 @@
+# LandConnect
+
+A prototype land marketplace for buyers, sellers and brokers, with a WhatsApp-style interface. Users browse land on a list or a map, list their own plots with photos and a map pin, and chat, call and meet in-app without sharing phone numbers.
+
+**The key feature is in-app audio and video calling.** It supports ringing, accept, decline, hang-up, missed calls, a busy signal and a call log, plus multi-person meeting rooms.
+
+| | |
+|---|---|
+| App | React Native (Expo SDK 58, TypeScript, Expo Router) |
+| Backend | Node.js, Express 5, Socket.IO, MongoDB (Mongoose) |
+| Calls | LiveKit (WebRTC SFU with TURN) for media, plus our own Socket.IO signalling for ringing and call state |
+| Maps | Leaflet with OpenStreetMap data in a WebView (no API key) |
+
+The design, database schema, decisions and limitations are in [docs/TECHNICAL.md](docs/TECHNICAL.md).
+
+## Repository layout
+
+```
+server/   Express + Socket.IO API (src/), one integration test (test/)
+app/      Expo app; routes in app/src/app, shared code in app/src/lib and app/src/components
+docs/     Technical write-up and AI-usage summary
+```
+
+## Run it locally
+
+You need Node 22.18 or newer, a MongoDB connection string (Atlas free tier works), and a LiveKit Cloud project (free tier).
+
+### 1. Server
+
+```sh
+cd server
+cp .env.example .env      # fill in MONGODB_URI, JWT_SECRET, LIVEKIT_URL/API_KEY/API_SECRET
+npm install
+npm run dev               # http://localhost:4000, check /health
+npm test                  # API + call-signalling test with an in-memory MongoDB
+```
+
+### 2. App
+
+The app uses native WebRTC modules, so it runs as a **development build**, not in Expo Go.
+
+```sh
+cd app
+npm install
+echo "EXPO_PUBLIC_API_URL=http://<your-computer's-LAN-IP>:4000" > .env
+npx expo run:android      # needs a JDK 17 and the Android SDK, with a phone attached over USB
+npx expo run:ios --device # needs Xcode and an Apple team for signing
+```
+
+Run the app on two devices and sign up as two different users, for example a buyer and a seller. To test a call:
+1. The seller adds a listing.
+2. The buyer opens it and taps **Video call**.
+3. The seller's phone rings. They accept, and both sides are connected.
+
+### Android APK
+
+```sh
+cd app
+EXPO_PUBLIC_API_URL=https://<deployed-server> npx expo prebuild -p android
+cd android && ./gradlew assembleRelease   # app/build/outputs/apk/release/app-release.apk
+```
