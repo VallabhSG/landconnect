@@ -61,6 +61,19 @@ Run the app on two devices and sign up as two different users, for example a buy
 2. The buyer opens it and taps **Video call**.
 3. The seller's phone rings. They accept, and both sides are connected.
 
+### Testing calls with one device
+
+`server/scripts/test-peer.ts` plays a second user: a seller called Ravi with a listing. It answers your calls after 3 s and can also call you. It uses the [LiveKit CLI](https://github.com/livekit/livekit-cli) (`brew install livekit-cli`) for media.
+
+```sh
+cd server
+node --env-file=.env scripts/test-peer.ts listen         # then open Ravi's listing in the app and call
+node --env-file=.env scripts/test-peer.ts call video     # Ravi calls you (after you've chatted once)
+# Android emulators can't decode the CLI's default H.264 demo video. Give it VP8 instead:
+ffmpeg -f lavfi -i testsrc=size=480x640:rate=15 -t 120 -c:v libvpx -b:v 400k demo.ivf
+DEMO_VIDEO=$PWD/demo.ivf node --env-file=.env scripts/test-peer.ts listen
+```
+
 ### Android APK
 
 ```sh

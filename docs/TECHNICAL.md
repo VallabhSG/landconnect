@@ -129,7 +129,7 @@ A direct conversation is always tied to a listing (buyer ⇄ owner about a plot)
   - a non-member invite and a blocked invite → refused;
   - the call log shows the right statuses.
 
-**On a device:** the app ran on an Android emulator against a local LiveKit server (`livekit-server --dev`). A scripted peer played the other user: it handles signalling with a Socket.IO client and media with the LiveKit CLI, which publishes a test video. Flows covered:
+**On a device:** the app ran on an Android emulator against a local LiveKit server (`livekit-server --dev`). A scripted peer (`server/scripts/test-peer.ts`) played the other user: it handles signalling with a Socket.IO client and media with the LiveKit CLI, which publishes a test video. Flows covered:
 - an outgoing video call (answered and hung up);
 - incoming calls (accept, decline, and a missed call after the 30 s timeout);
 - the call log, chat in both directions, and a listing with a photo and a map pin;
