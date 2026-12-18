@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
-import { Alert, Modal, Pressable, StyleSheet, Text, Vibration, View } from 'react-native'
+import { Alert, BackHandler, Pressable, StyleSheet, Text, Vibration, View } from 'react-native'
 import { router } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
 import { useSession } from './session'
@@ -38,7 +38,8 @@ export function CallProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!incoming) return
     Vibration.vibrate([0, 800, 1200], true)
-    return () => Vibration.cancel()
+    const back = BackHandler.addEventListener('hardwareBackPress', () => true) // like a phone: answer or decline
+    return () => { Vibration.cancel(); back.remove() }
   }, [incoming])
 
   async function send(event: string, data: object) {
@@ -72,22 +73,21 @@ export function CallProvider({ children }: { children: ReactNode }) {
   return (
     <CallsContext.Provider value={{ startCall }}>
       {children}
-      <Modal visible={!!incoming} animationType="slide" onRequestClose={reject}>
-        {incoming && (
-          <View style={s.screen}>
-            <Text style={s.label}>Incoming {incoming.kind} call</Text>
-            <View style={{ alignItems: 'center', gap: 14 }}>
-              <Avatar name={incoming.from.name} size={120} />
-              <Text style={s.name}>{incoming.from.name}</Text>
-              <Text style={s.role}>{incoming.from.role} · LandConnect</Text>
-            </View>
-            <View style={s.actions}>
-              <RoundButton icon="call" color={colors.danger} label="Decline" rotate onPress={reject} />
-              <RoundButton icon={incoming.kind === 'video' ? 'videocam' : 'call'} color={colors.accent} label="Accept" onPress={accept} />
-            </View>
+      {/* A plain overlay, not a <Modal>: on iOS a closing Modal races the native call screen opening on accept. */}
+      {incoming && (
+        <View style={[StyleSheet.absoluteFill, s.screen]}>
+          <Text style={s.label}>Incoming {incoming.kind} call</Text>
+          <View style={{ alignItems: 'center', gap: 14 }}>
+            <Avatar name={incoming.from.name} size={120} />
+            <Text style={s.name}>{incoming.from.name}</Text>
+            <Text style={s.role}>{incoming.from.role} · LandConnect</Text>
           </View>
-        )}
-      </Modal>
+          <View style={s.actions}>
+            <RoundButton icon="call" color={colors.danger} label="Decline" rotate onPress={reject} />
+            <RoundButton icon={incoming.kind === 'video' ? 'videocam' : 'call'} color={colors.accent} label="Accept" onPress={accept} />
+          </View>
+        </View>
+      )}
     </CallsContext.Provider>
   )
 }
