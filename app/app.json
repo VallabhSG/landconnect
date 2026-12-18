@@ -1,0 +1,41 @@
+{
+  "expo": {
+    "name": "LandConnect",
+    "slug": "landconnect",
+    "scheme": "landconnect",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "bundleIdentifier": "com.vallabhsg.landconnect",
+      "supportsTablet": false,
+      "infoPlist": {
+        "UIBackgroundModes": ["audio"],
+        "NSCameraUsageDescription": "LandConnect uses the camera for video calls and listing photos.",
+        "NSMicrophoneUsageDescription": "LandConnect uses the microphone for audio and video calls."
+      }
+    },
+    "android": {
+      "package": "com.vallabhsg.landconnect",
+      "adaptiveIcon": {
+        "backgroundColor": "#075E54",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      ["expo-location", { "locationWhenInUsePermission": "LandConnect uses your location to pin land listings on the map." }],
+      ["expo-image-picker", { "photosPermission": "LandConnect needs your photos to add pictures to a listing." }],
+      ["@livekit/react-native-expo-plugin", { "android": { "audioType": "communication" } }],
+      ["@config-plugins/react-native-webrtc", {
+        "cameraPermission": "LandConnect uses the camera for video calls.",
+        "microphonePermission": "LandConnect uses the microphone for audio and video calls."
+      }]
+    ]
+  }
+}
