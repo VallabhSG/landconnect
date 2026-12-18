@@ -1,0 +1,10 @@
+# Render's free tier sleeps after 15 idle minutes; a cold start takes ~30 s. Ping it so reviewers don't wait.
+name: keep-warm
+on:
+  schedule: [{ cron: '*/10 * * * *' }]
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - run: curl -fsS --retry 3 --max-time 60 "${{ vars.API_URL }}/health"
