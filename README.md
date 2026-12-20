@@ -90,3 +90,7 @@ cd android && ./gradlew assembleRelease   # app/build/outputs/apk/release/app-re
 ## Photo credits
 
 The demo listing photos live only in the hosted database and the demo video, not in this repository. They come from Wikimedia Commons under CC BY-SA 4.0: [Satheesh Sankaran](https://commons.wikimedia.org/wiki/File:Beautiful_farmland_landscape_in_Bangalore.jpg), Timothy A. Gonsalves ([1](https://commons.wikimedia.org/wiki/File:Rural_Road_North_Doddegowdana_Koppalu_Aug24_A7CR_02327.jpg), [2](https://commons.wikimedia.org/wiki/File:Rose_Areca_Doddegaudana_Koppalu_Mandya_Aug24_A7CR_02156.jpg)) and [Nanditha Gogate, WELL Labs](https://commons.wikimedia.org/wiki/File:Water_flowing_from_an_irrigation_pipe_into_agricultural_farmland_in_Raichur,_Karnataka,_India.jpg).
+
+## License
+
+All rights reserved. The code is public for evaluation only: you may read it and run it to assess the work, but not use, copy or deploy it without written permission. See [LICENSE](LICENSE).
