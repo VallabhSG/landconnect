@@ -13,6 +13,11 @@ A prototype land marketplace for buyers, sellers and brokers, with a WhatsApp-st
 
 The design, database schema, decisions and limitations are in [docs/TECHNICAL.md](docs/TECHNICAL.md).
 
+## Try it
+
+- **Android APK:** download `landconnect.apk` from the [latest release](https://github.com/VallabhSG/landconnect/releases/latest). It talks to the hosted server (Render free tier, MongoDB Atlas, LiveKit Cloud), so it works as soon as it's installed. The first request after the server has been idle can take about 30 s while it wakes.
+- **To try a call:** install it on two Android phones. Sign up as a buyer on one and a seller on the other. The seller posts a listing, then the buyer opens it and taps **Audio call** or **Video call**.
+
 ## Repository layout
 
 ```
@@ -81,3 +86,7 @@ cd app
 EXPO_PUBLIC_API_URL=https://<deployed-server> npx expo prebuild -p android
 cd android && ./gradlew assembleRelease   # app/build/outputs/apk/release/app-release.apk
 ```
+
+## Photo credits
+
+The demo listing photos live only in the hosted database and the demo video, not in this repository. They come from Wikimedia Commons under CC BY-SA 4.0: [Satheesh Sankaran](https://commons.wikimedia.org/wiki/File:Beautiful_farmland_landscape_in_Bangalore.jpg), Timothy A. Gonsalves ([1](https://commons.wikimedia.org/wiki/File:Rural_Road_North_Doddegowdana_Koppalu_Aug24_A7CR_02327.jpg), [2](https://commons.wikimedia.org/wiki/File:Rose_Areca_Doddegaudana_Koppalu_Mandya_Aug24_A7CR_02156.jpg)) and [Nanditha Gogate, WELL Labs](https://commons.wikimedia.org/wiki/File:Water_flowing_from_an_irrigation_pipe_into_agricultural_farmland_in_Raichur,_Karnataka,_India.jpg).

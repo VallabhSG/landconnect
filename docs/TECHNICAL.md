@@ -137,8 +137,12 @@ A direct conversation is always tied to a listing (buyer ⇄ owner about a plot)
 
 That run found the bugs listed in the Challenges table above.
 
+**Against the deployed stack:** two Android emulators, each running the app as a different user, called each other through the Render server and LiveKit Cloud. Flows covered: sign-up with a role, a listing with photos and a map pin, browsing on the list and the map, chat, a video call (accept, camera off, hang-up), a declined audio call, a missed video call, the call log, the "Accept calls" switch, and a meeting room. The demo video is a recording of this run.
+
 ## 10. Known limitations
 
+- **Tested on emulators, not on physical phones.** The iOS app builds and launches in the simulator, but iOS calling hasn't been exercised on a device.
+- **"Use my location" needs Google Play services on Android**, because expo-location uses the fused location provider. Without it (as on a plain emulator image), the app says so and you tap the map to place the pin instead.
 - **Calls ring only while the app is open.** Background ringing needs push notifications plus CallKit (iOS) and ConnectionService (Android). That's the next step for production.
 - **Live call state is held in one server process** (a `Map`), so the server must run as a single instance. Moving it to Redis would allow scaling out.
 - **The free hosting tier sleeps when idle.** The first request after a pause can take about 30 s, and the app shows a "can't reach server" screen with a retry button while it wakes.
